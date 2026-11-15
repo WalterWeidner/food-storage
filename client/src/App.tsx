@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import './App.css';
 
 import { BarcodeScanner } from './barcode-scanner/barcode-scanner';
 import { Toast } from '@capacitor/toast';
@@ -7,20 +6,6 @@ import { lookupProductByUPC } from './api/lookup-product-by-upc';
 
 function App() {
 	const [scanning, setScanning] = useState(false);
-
-	async function lookupProduct(barcode: string) {
-		const url =
-			`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json` +
-			'?fields=code,product_name,brands,quantity,image_front_url';
-		console.log('Looking up UPC...');
-		const response = await fetch(url);
-		if (!response.ok) {
-			throw new Error(`Product lookup failed: ${response.status}`);
-		}
-
-		const data = await response.json();
-		return data.status === 1 ? data.product : null;
-	}
 
 	return (
 		<>
