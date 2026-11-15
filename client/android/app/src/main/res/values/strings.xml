@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">food-storage-client</string>
+    <string name="title_activity_main">food-storage-client</string>
+    <string name="package_name">com.codepotocol.foodstorage</string>
+    <string name="custom_url_scheme">com.codepotocol.foodstorage</string>
+</resources>

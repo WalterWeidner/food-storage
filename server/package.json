@@ -1,0 +1,11 @@
+{
+	"name": "food-storage-server",
+	"version": "1.0.0",
+	"description": "",
+	"license": "ISC",
+	"author": "",
+	"type": "module",
+	"scripts": {
+		"start": "node index.js"
+	}
+}

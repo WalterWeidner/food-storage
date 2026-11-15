@@ -1,0 +1,32 @@
+{
+	"name": "food-storage-client",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"dev:device": "CAP_DEV_SERVER_URL=\"http://$(ipconfig getifaddr en0):5173\" npx cap sync ios",
+		"build": "tsc -b && vite build",
+		"lint": "oxlint",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"@capacitor/android": "^8.6.2",
+		"@capacitor/core": "^8.6.2",
+		"@capacitor/ios": "^8.6.2",
+		"@capacitor/toast": "^8.0.1",
+		"@capgo/camera-preview": "^8.15.4",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@capacitor/cli": "^8.6.2",
+		"@types/node": "^24.19.2",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.1.2",
+		"oxlint": "^1.90.0",
+		"typescript": "~7.0.2",
+		"vite": "^8.3.6"
+	}
+}
