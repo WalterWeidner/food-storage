@@ -1,8 +1,18 @@
 import type { PluginListenerHandle } from '@capacitor/core';
-import { CameraPreview, type BarcodeScanResult } from '@capgo/camera-preview';
+import {
+	CameraPreview,
+	type BarcodeScannerOptions,
+	type BarcodeScanResult,
+} from '@capgo/camera-preview';
 import { useEffect, useRef } from 'react';
 
 export type BarcodeReadResult = Pick<BarcodeScanResult, 'format' | 'value'>;
+
+const barcodeScannerConfig: BarcodeScannerOptions = {
+	formats: ['upc_a', 'upc_e', 'ean_13', 'ean_8'],
+};
+
+const barcodeScanDelayMs = 2e3;
 
 export function useBarcodeScanner({
 	scanning,
@@ -15,8 +25,13 @@ export function useBarcodeScanner({
 
 	const listenerRef = useRef<PluginListenerHandle>(null);
 
+	const onReadRef = useRef<typeof onRead>(null);
+	onReadRef.current = onRead;
+
 	async function startScanning() {
 		isScanningRef.current = true;
+
+		document.body.setAttribute('data-scanning', '');
 
 		const { camera } = await CameraPreview.requestPermissions({
 			disableAudio: true,
@@ -27,23 +42,30 @@ export function useBarcodeScanner({
 		listenerRef.current = await CameraPreview.addListener(
 			'barcodeScanned',
 			async ({ barcodes }) => {
+				const onRead = onReadRef.current;
+				await CameraPreview.stopBarcodeScanner();
+
 				for (const barcode of barcodes) {
-					onRead(barcode);
+					if (typeof onRead === 'function') {
+						onRead(barcode);
+					}
 				}
+				setTimeout(
+					() => CameraPreview.startBarcodeScanner(barcodeScannerConfig),
+					barcodeScanDelayMs,
+				);
 			},
 		);
 
-		document.body.classList.add('scanning');
-
 		await CameraPreview.start({
+			aspectMode: 'cover',
+			aspectRatio: 'fill',
+			disableAudio: true,
 			position: 'rear',
 			toBack: true,
-			disableAudio: true,
 		});
 
-		await CameraPreview.startBarcodeScanner({
-			formats: ['upc_a', 'upc_e', 'ean_13', 'ean_8'],
-		});
+		await CameraPreview.startBarcodeScanner(barcodeScannerConfig);
 	}
 
 	async function stopScanning() {
@@ -56,14 +78,13 @@ export function useBarcodeScanner({
 
 		await listenerRef.current?.remove();
 
-		document.body.classList.remove('scanning');
+		document.body.removeAttribute('data-scanning');
 
 		isScanningRef.current = false;
 	}
 
 	useEffect(() => {
 		const alreadyScanning = isScanningRef.current;
-		console.log('scanning', scanning, alreadyScanning);
 		if (scanning && !alreadyScanning) {
 			startScanning();
 			return;
